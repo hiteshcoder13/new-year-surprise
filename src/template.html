@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4c9d5">
+<title>Something for you</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="count" hidden aria-live="assertive"></div>
+<button id="mute" hidden aria-label="Turn music off">♪</button>
+<main class="frame"><div class="paper" id="paper">
+  <i class="cherry tr"></i><i class="cherry bl"></i>
+
+  <section id="edit" hidden>
+    <h1>Make their New Year</h1><p class="sub">Three photos, a few words — that's all it takes.</p>
+    <label>For<input id="fTo" maxlength="24"></label>
+    <label>From<input id="fFrom" maxlength="24"></label>
+    <p class="cap">Three photos, for the board</p>
+    <div class="picks" id="picks"></div>
+    <label>Your letter<textarea id="fLetter" rows="8"></textarea></label>
+    <label>Background song (optional, MP3 or M4A)<input id="fSong" type="file" accept="audio/*"></label>
+    <button class="btn wide" id="preview">Preview the surprise →</button>
+    <button class="btn ghost wide" id="saveFile">Save as a file to send</button>
+  </section>
+
+  <section id="lock" hidden>
+    <div class="clock" id="clock"></div><div class="date" id="date"></div>
+    <div id="notes"></div>
+    <p class="hint light">tap the glowing one</p>
+  </section>
+
+  <section id="envelope" hidden>
+    <h1>Happy New Year <span data-t="newYear"></span></h1>
+    <button class="env" id="env" aria-label="Open the envelope"><span class="flap"></span><span class="seal" id="seal"></span></button>
+    <p class="hint">tap to open</p>
+  </section>
+
+  <section id="welcome" hidden>
+    <h2 class="script big">welcome to <span data-t="newYear"></span></h2>
+    <p class="sub">a little something, just for you</p>
+    <div class="card art" data-art="hug"></div>
+    <p class="promise" data-t="promise"></p>
+    <p class="hint">happy new year</p>
+    <button class="btn" data-go="letter">Open the letter →</button>
+  </section>
+
+  <section id="letter" hidden>
+    <figure class="pola top"><i class="tape"></i><div class="art" data-art="kiss"></div><figcaption>my favourite face</figcaption></figure>
+    <article class="sheet">
+      <span class="tag slow">read slowly</span>
+      <h2>Dear <span data-t="to"></span>,</h2>
+      <p class="lines" data-t="letter"></p>
+      <p class="sign">— <span data-t="from"></span></p>
+      <span class="tag saved">saved for <span data-t="newYear"></span></span>
+      <div class="row"><button class="btn ghost sm" data-go="welcome">← Back</button><button class="btn sm" data-go="agree">Next →</button></div>
+    </article>
+  </section>
+
+  <section id="agree" hidden>
+    <h2 class="serif"><span data-t="newYear"></span> Renewal Agreement</h2>
+    <p class="script small">read carefully, tick honestly</p>
+    <div class="card terms">
+      <p>By continuing, <b data-t="to"></b> confirms the following is true:</p>
+      <ul id="terms"></ul>
+      <div class="row fine"><span>Term: all of <span data-t="newYear"></span></span><span>Refunds: lol no</span></div>
+    </div>
+    <button class="btn wide" id="cert">Download certificate</button>
+    <div class="row"><button class="btn ghost sm" data-go="letter">← Back</button><button class="btn ghost sm" data-go="board">Continue →</button></div>
+  </section>
+
+  <section id="board" hidden>
+    <h2 class="script big ink"><span data-t="oldYear"></span>, with you</h2>
+    <p class="caps">Pinned, before the year ends</p>
+    <div class="grid">
+      <figure class="pola a"><i class="tape"></i><img data-photo="0" alt=""><figcaption data-cap="0"></figcaption></figure>
+      <figure class="pola b mini"><div class="art" data-art="dog"></div><figcaption>My happiness</figcaption></figure>
+      <div class="card list c"><h3>Leaving in <span data-t="oldYear"></span></h3><ul id="leaving"></ul></div>
+      <figure class="pola d"><img data-photo="1" alt=""><figcaption data-cap="1"></figcaption></figure>
+      <blockquote class="e" data-t="promise"></blockquote>
+      <figure class="pola f"><img data-photo="2" alt=""><figcaption data-cap="2"></figcaption></figure>
+      <div class="card list g"><h3>Also noted</h3><ul id="noted"></ul></div>
+      <figure class="pola h mini"><div class="art" data-art="flower"></div><figcaption>Us in <span data-t="newYear"></span></figcaption></figure>
+    </div>
+    <div class="finale"><span>new year, same us</span><b>Happy <span data-t="newYear"></span></b></div>
+    <div class="row"><button class="btn ghost sm" data-go="agree">← Back</button><button class="btn sm" id="again">Once more ♥︎</button></div>
+  </section>
+</div></main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>
