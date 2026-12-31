@@ -124,14 +124,13 @@ $('yes').onclick = () => { $('run').hidden = $('askQ').hidden = true; $('done').
 /* ---------- moving between screens ---------- */
 function show(id) {
   all('section').forEach(s => s.hidden = s.id !== id); $('paper').dataset.on = id; $('paper').toggleAttribute('data-x', $(id).classList.contains('x')); stopCatch(); if (enter[id]) enter[id](); scrollTo(0, 0);
-  $('song').hidden = id === 'edit' || !music.usesYouTube();
   if (id === 'welcome') fireworks(7); if (id === 'board') fireworks(3);
 }
 all('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
 $('again').onclick = () => { $('run').hidden = $('askQ').hidden = false; $('done').hidden = true; $('env').classList.remove('open'); show('lock'); };
 let busy = false;
 async function countdown() {
-  if (busy) return; busy = true; music.start(); $('mute').hidden = false; $('count').hidden = false;
+  if (busy) return; busy = true; music.start(); $('mute').hidden = !D.song; $('count').hidden = false;
   for (const n of [3, 2, 1]) { const s = document.createElement('span'); s.textContent = n; $('count').replaceChildren(s); await wait(950); }
   $('count').hidden = true; show('envelope'); busy = false;
 }
@@ -154,42 +153,15 @@ function draw() {
   cx.globalAlpha = 1; raf = bits.length ? requestAnimationFrame(draw) : 0;
 }
 
-/* ---------- music box: Auld Lang Syne (public domain), synthesised ---------- */
+/* ---------- our song ---------- */
 const music = (() => {
-  const N = { C4: 60, D4: 62, F4: 65, G4: 67, A4: 69, C5: 72, D5: 74 }, beat = .62;
-  const end = 'C5 1.5 A4 .5 A4 1 F4 1 G4 1.5 F4 .5 G4 1 A4 1 F4 1.5 D4 .5 D4 1 C4 1 F4 3';
-  const tune = ('C4 1 F4 1.5 F4 .5 F4 1 A4 1 G4 1.5 F4 .5 G4 1 A4 1 F4 1.5 F4 .5 A4 1 C5 1 D5 3 D5 1 ' + end + ' D5 1 C5 1.5 A4 .5 A4 1 F4 1 G4 1.5 F4 .5 G4 1 D5 1 C5 1.5 A4 .5 A4 1 C5 1 D5 3 D5 1 ' + end + ' ').trim().split(' ');
-  const bass = [[41, 57, 60], [36, 55, 58], [41, 57, 60], [46, 58, 62], [41, 57, 60], [36, 55, 58], [46, 58, 62], [41, 57, 60]];
-  let ac, out, tape, on = true, yt, ytReady = false, ytFailed = !D.youtube, started = false;
-  const ping = (m, t, len, vol) => { for (const [k, g] of [[1, 1], [2, .3], [4, .1]]) { const o = ac.createOscillator(), v = ac.createGain(); o.frequency.value = 440 * 2 ** ((m - 69) / 12) * k; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol * g, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(v).connect(out); o.start(t); o.stop(t + len); } };
-  function loop() {
-    const t0 = ac.currentTime + .15; let b = 0;
-    for (let i = 0; i < tune.length; i += 2) { ping(N[tune[i]] + 12, t0 + b * beat, 1.9, .16); b += +tune[i + 1]; }
-    for (let i = 0; i < 16; i++) bass[i % 8].forEach((m, k) => ping(m + 12, t0 + (1 + i * 4 + k) * beat, 1.8, .06));
-    setTimeout(loop, (b + 2) * beat * 1000);
-  }
-  const usesYouTube = () => !D.song && !ytFailed;
-  function box() { if (!on) return; if (ac) return ac.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = 2.6; const room = ac.createDelay(), echo = ac.createGain(), cap = ac.createDynamicsCompressor(); room.delayTime.value = .31; echo.gain.value = .28; cap.threshold.value = -12; cap.ratio.value = 8; out.connect(cap); out.connect(room); room.connect(echo); echo.connect(room); echo.connect(cap); cap.connect(ac.destination); ac.resume(); loop(); }
-  // YouTube unavailable (offline, opened as a file, embedding blocked): fall back to the music box.
-  function giveUp() { if (ytFailed) return; ytFailed = true; $('song').hidden = true; if (started && !D.song) box(); }
-  const label = () => { $('mute').classList.toggle('off', !on); $('mute').setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on'); };
-  if (D.youtube) {
-    window.onYouTubeIframeAPIReady = () => {
-      yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: D.youtube, playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: D.youtube }, events: {
-        onReady: () => { ytReady = true; if (started && on && usesYouTube()) yt.playVideo(); },
-        onStateChange: e => { if (e.data === 1) { $('songHint').textContent = 'our song'; if (ac) ac.suspend(); on = true; label(); } },
-        onError: giveUp } });
-    };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = giveUp; document.head.append(s);
-  }
-  $('mute').onclick = () => { on = !on; if (usesYouTube()) { if (ytReady) on ? yt.playVideo() : yt.pauseVideo(); } else if (tape) on ? tape.play() : tape.pause(); else if (ac) on ? ac.resume() : ac.suspend(); else box(); label(); };
-  return { usesYouTube, start() {
-    started = true; if (!on) return;
-    if (D.song) { if (ac) ac.suspend(); if (ytReady) yt.pauseVideo(); if (!tape || tape.src !== D.song) { if (tape) tape.pause(); tape = new Audio(D.song); tape.loop = true; } tape.play().catch(e => console.error('Song could not play', e)); return; }
-    if (!usesYouTube()) return box();
-    if (ytReady) yt.playVideo();
-    // Some phones refuse to start sound for an embedded player; she then taps play once herself.
-    setTimeout(() => { if (on && usesYouTube() && !(ytReady && [1, 3].includes(yt.getPlayerState()))) $('songHint').textContent = 'tap play for our song'; }, 6000);
+  let tape, on = true;
+  const play = () => tape.play().catch(e => console.error('Song could not play', e));
+  $('mute').onclick = () => { on = !on; if (tape) on ? play() : tape.pause(); $('mute').classList.toggle('off', !on); $('mute').setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on'); };
+  return { start() {
+    if (!D.song) return;
+    if (!tape || tape.src !== D.song) { if (tape) tape.pause(); tape = new Audio(D.song); tape.loop = true; }
+    if (on) play();
   } };
 })();
 
