@@ -1,5 +1,4 @@
 {
-  "youtube": "taeOqdjK0ms",
   "to": "Ankita",
   "from": "Hitesh",
   "oldYear": 2026,
@@ -12,7 +11,154 @@
     "“I’m not angry” has never once been true",
     "Has 400 selfies and still nothing to post"
   ],
-  "leaving": ["“I have nothing to wear”", "replaying one text 37 times", "“no no, you go, have fun”", "crying, then saying it’s the AC"],
-  "noted": ["Photos clicked: 86. Approved by madam: 1.", "“Don’t post this” has been noted.", "“I look fat in this” has been rejected."],
-  "captions": ["My favourite person", "You + me", "For my love"]
+  "leaving": [
+    "“I have nothing to wear”",
+    "replaying one text 37 times",
+    "“no no, you go, have fun”",
+    "crying, then saying it’s the AC"
+  ],
+  "noted": [
+    "Photos clicked: 86. Approved by madam: 1.",
+    "“Don’t post this” has been noted.",
+    "“I look fat in this” has been rejected."
+  ],
+  "captions": [
+    "My favourite person",
+    "You + me",
+    "For my love"
+  ],
+  "openWhen": [
+    [
+      "you miss me",
+      "Close your eyes for five seconds. I’m probably missing you too, just acting cool about it.\n\nNow call me. Yes, even if it’s late. Especially if it’s late."
+    ],
+    [
+      "you’re angry with me",
+      "Okay. First, I’m sorry. Second, I’m sorry for whatever I say while trying to explain the first one.\n\nBe angry for as long as you need. Just be angry next to me, not far from me."
+    ],
+    [
+      "you had a bad day",
+      "You don’t have to be strong here. Tell me everything, or tell me nothing and just stay on the call.\n\nToday was only one day. You’ve got me for all the other ones."
+    ],
+    [
+      "you can’t sleep",
+      "Put the phone down after this. Breathe in slowly. Breathe out slowly.\n\nThink of the next place we’ll go together. You choose the place, I’ll carry the bags. Good night, my love."
+    ],
+    [
+      "you doubt yourself",
+      "I wish you could see yourself the way I do, just for one minute. You’d never doubt yourself again.\n\nYou can do this. And if it goes wrong, we’ll get food and try again."
+    ],
+    [
+      "you’re happy",
+      "Good. Stay exactly like this.\n\nNow tell me what happened, with all the unnecessary details. Those are my favourite part."
+    ]
+  ],
+  "quiz": [
+    [
+      "Who said “I’m on my way” while still at home?",
+      [
+        "Me",
+        "You",
+        "Both of us, always"
+      ],
+      [
+        "Honesty. I love that.",
+        "Bold of you to blame me.",
+        "Correct. We deserve each other."
+      ]
+    ],
+    [
+      "What is the correct reply to “I’m fine”?",
+      [
+        "“Okay, good”",
+        "“What did I do?”",
+        "Food, immediately"
+      ],
+      [
+        "Dangerous answer. Run.",
+        "Good instinct.",
+        "Full marks. You trained me well."
+      ]
+    ],
+    [
+      "Who loves the other one more?",
+      [
+        "Me",
+        "You",
+        "It’s a tie"
+      ],
+      [
+        "Wrong, but very cute.",
+        "Finally, you admit it.",
+        "Diplomatic. We’ll fight about it later."
+      ]
+    ],
+    [
+      "What’s the best place in the world?",
+      [
+        "The mountains",
+        "The beach",
+        "Next to you"
+      ],
+      [
+        "Nice. Pack for two.",
+        "Nice. I’ll hold your slippers.",
+        "That was my answer too."
+      ]
+    ],
+    [
+      "What’s the plan for 2027?",
+      [
+        "More dates",
+        "More photos",
+        "All of it, together"
+      ],
+      [
+        "Done. You pick the place.",
+        "Done. I’ll click 86, you approve 1.",
+        "That’s the only plan I have."
+      ]
+    ]
+  ],
+  "jar": [
+    "Your laugh fixes my mood faster than anything else.",
+    "I like who I am when I’m with you.",
+    "Even doing nothing is a plan when it’s with you.",
+    "You’re the first person I want to tell everything to.",
+    "Home is less of a place now, and more of a you.",
+    "I’d pick you again. In every year, in every crowd.",
+    "My favourite notification is still your name.",
+    "You make ordinary days worth remembering.",
+    "If I had one more hour in a day, I’d spend it on you.",
+    "I didn’t know I was waiting for you until you arrived.",
+    "You + me is my favourite kind of maths.",
+    "Every love song makes a bit more sense now."
+  ],
+  "coupons": [
+    [
+      "One long hug",
+      "No time limit. No reason needed."
+    ],
+    [
+      "Win any one argument",
+      "Even if I’m right. Especially then."
+    ],
+    [
+      "Dessert, no sharing",
+      "I will not ask for “just one bite”."
+    ],
+    [
+      "One full day date",
+      "You plan it, I just say yes."
+    ],
+    [
+      "Phone-free evening",
+      "Only us. No scrolling."
+    ],
+    [
+      "I’ll click 100 photos",
+      "And not complain once."
+    ]
+  ],
+  "ask": "So… will you spend 2027 with me?"
 }

@@ -36,6 +36,8 @@ const ART = {
     <path d="M78 206q42 30 100 8" fill="none" stroke="#c93845" stroke-width="30"/><path d="M118 220q34 6 66-10" fill="none" stroke="#fbd3b8" stroke-width="21"/><path d="M182 208l17-12m-14 17 19-5m-18 10 17 3" stroke="#fbd3b8" stroke-width="8"/>
     <path d="M136 292q-4-20-3-38m65 38q4-20 3-40" stroke="#888b96" stroke-width="3" fill="none"/>${heart(206, 48, 1.7, '#d9577a')}${heart(182, 26, .9, '#eda0b6')}${heart(34, 44, 1, '#eda0b6')}`)
 };
+ART.heart = svg(40, 40, heart(20, 21, 1.7, '#d93c5c')); ART.gold = svg(40, 40, heart(20, 21, 1.7, '#e0a92e'));
+ART.jar = svg(200, 220, `<rect x="52" y="14" width="96" height="26" rx="7" fill="#b83a5e"/><path d="M58 40h84q-2 14 16 26 12 9 12 30v84q0 26-26 26H56q-26 0-26-26V96q0-21 12-30 18-12 16-26Z" fill="#fdebef" stroke="#e58aa5" stroke-width="4"/>${[[62,180,1.6,'#d93c5c'],[98,184,1.7,'#eda0b6'],[136,178,1.6,'#b83a5e'],[78,148,1.6,'#eda0b6'],[118,146,1.7,'#d93c5c'],[146,142,1.2,'#e0a92e'],[56,138,1.1,'#e0a92e'],[96,114,1.4,'#b83a5e']].map(h => heart(...h)).join('')}<path d="M46 100v52" stroke="#fff" stroke-width="7"/>`);
 all('[data-art]').forEach(e => e.innerHTML = ART[e.dataset.art]);
 
 /* ---------- content ---------- */
@@ -60,14 +62,72 @@ function fill() {
 function tick() { const d = new Date(); $('clock').textContent = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; $('date').textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); }
 tick(); setInterval(tick, 5000);
 
+/* ---------- extras ---------- */
+const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function tile(title, sub) { const b = make('button', 'tile'); b.append(make('b', '', title), make('span', '', sub)); return b; }
+const enter = {
+  more() {
+    if ($('tiles').children.length) return;
+    $('tiles').append(...[['when', 'Open when…', 'letters for every mood'], ['quiz', 'Us, a quiz', 'very serious questions'], ['catch', 'Catch my heart', 'a 20 second game'], ['match', 'Find the pairs', 'some faces look familiar'], ['jar', 'The love jar', 'little notes, one at a time'], ['coupons', 'Love coupons', 'claim them all year']].map(([id, t, s]) => { const b = tile(t, s); b.onclick = () => { b.classList.add('on'); show(id); }; return b; }));
+  },
+  when() {
+    $('whenNote').hidden = true;
+    $('whens').replaceChildren(...D.openWhen.map(([t, body]) => { const b = tile(t, 'tap to open'); b.onclick = () => { [...$('whens').children].forEach(c => c.classList.toggle('on', c === b)); $('whenH').textContent = `Open when ${t}`; $('whenT').textContent = body; $('whenNote').hidden = false; $('whenNote').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); $('whenNote').focus({ preventScroll: true }); }; return b; }));
+  },
+  quiz() { ask(0); }, match() { deal(); },
+  jar() { $('slip').hidden = true; },
+  coupons() { if ($('coups').children.length) return; $('coups').append(...D.coupons.map(([t, s], i) => { const b = tile(`Coupon ${i + 1}`, 'tap to reveal'); b.onclick = () => { b.classList.add('on'); b.children[0].textContent = t; b.children[1].textContent = s; }; return b; })); },
+  ask() { tries = 0; $('no').textContent = 'No'; $('no').style.left = $('no').style.top = ''; }
+};
+function ask(i) {
+  const last = i === D.quiz.length; $('qNext').hidden = !last; $('qReply').textContent = last ? '100% compatible. The test was rigged.' : ''; $('qOpts').replaceChildren();
+  $('qNo').textContent = last ? 'Result' : `Question ${i + 1} of ${D.quiz.length}`; $('qText').textContent = last ? 'You passed. You were always going to.' : D.quiz[i][0]; $('qNext').textContent = last ? 'Play again' : 'Next →'; $('qNext').onclick = () => ask(last ? 0 : i + 1);
+  if (last) return void fireworks(3);
+  $('qOpts').append(...D.quiz[i][1].map((o, k) => { const b = make('button', 'opt', o); b.onclick = () => { [...$('qOpts').children].forEach(c => c.classList.toggle('on', c === b)); $('qReply').textContent = D.quiz[i][2][k]; $('qNext').hidden = false; }; return b; }));
+}
+let timers = [], score = 0;
+function stopCatch() { timers.forEach(clearInterval); timers = []; all('.fall').forEach(e => e.remove()); $('cMsg').hidden = false; $('cText').textContent = 'Ready?'; $('cGo').textContent = 'Start'; }
+$('cGo').onclick = () => {
+  stopCatch(); let left = 20; score = 0; $('cScore').textContent = 0; $('cTime').textContent = left; $('cMsg').hidden = true;
+  const drop = () => {
+    const gold = Math.random() < .12, life = gold ? 1900 : 2300 + Math.random() * 1300, b = make('button', 'fall' + (calm ? ' still' : '')); b.innerHTML = gold ? ART.gold : ART.heart; b.setAttribute('aria-label', gold ? 'Gold heart' : 'Heart');
+    b.style.left = Math.random() * ($('field').clientWidth - 52) + 'px'; b.style.setProperty('--d', life + 'ms'); if (calm) b.style.top = Math.random() * 300 + 'px';
+    b.onpointerdown = b.onclick = () => { if (!b.isConnected) return; b.remove(); score += gold ? 5 : 1; $('cScore').textContent = score; }; $('field').append(b); setTimeout(() => b.remove(), life);
+  };
+  drop(); timers = [setInterval(drop, 430), setInterval(() => {
+    $('cTime').textContent = --left; if (left) return;
+    stopCatch(); $('cGo').textContent = 'Play again'; $('cText').textContent = score >= 25 ? `${score} hearts! You already had mine anyway.` : score >= 10 ? `${score} hearts. Mine makes ${score + 1}.` : `${score} hearts. It’s okay, mine isn’t going anywhere.`; if (score >= 10) fireworks(3);
+  }, 1000)];
+};
+let round = 0;
+function deal() {
+  const me = ++round, faces = [0, 1, 2, 'dog', 'cat', 'kiss']; let open = [], found = 0, moves = 0; $('mText').textContent = 'six pairs, no pressure';
+  $('cards').replaceChildren(...mix([...faces, ...faces]).map((f, n) => {
+    const b = make('button', 'mc'), name = typeof f === 'number' ? D.captions[f] : f; let inner;
+    if (typeof f === 'number') { inner = new Image(); inner.src = D.photos[f]; inner.alt = ''; } else { inner = make('span', 'art'); inner.innerHTML = ART[f]; }
+    b.append(inner); b.setAttribute('aria-label', `Card ${n + 1}`);
+    b.onclick = async () => {
+      if (open.length > 1 || b.classList.contains('up')) return; b.classList.add('up'); b.setAttribute('aria-label', `Card ${n + 1}: ${name}`); open.push([b, f]); if (open.length < 2) return; moves++;
+      const [x, y] = open; if (x[1] === y[1]) { x[0].classList.add('ok'); y[0].classList.add('ok'); open = []; if (++found === 6) { $('mText').textContent = `Done in ${moves} moves. We make a good pair too.`; fireworks(3); } else $('mText').textContent = `${found} of 6 found`; return; }
+      await wait(800); if (me !== round) return; for (const [c] of open) { c.classList.remove('up'); c.setAttribute('aria-label', 'Hidden card'); } open = [];
+    }; return b;
+  }));
+}
+$('mAgain').onclick = deal;
+let notes = [];
+$('jarBtn').onclick = () => { if (!notes.length) notes = mix(D.jar); const s = $('slip'); s.hidden = false; s.textContent = notes.pop(); if (!calm) s.animate([{ opacity: 0, transform: 'translateY(-40px) scale(.7)' }, { opacity: 1, transform: 'rotate(-1.5deg)' }], { duration: 450, easing: 'ease-out' }); };
+let tries = 0; const lines = ['Are you sure?', 'Think again', 'Really?', 'Wrong button', 'Last chance'];
+$('no').onclick = () => { if (tries >= lines.length) return $('yes').click(); const f = $('run'), b = $('no'); b.textContent = lines[tries++]; if (tries === lines.length) b.textContent = 'Fine, yes'; b.style.left = Math.random() * (f.clientWidth - b.offsetWidth) + 'px'; b.style.top = 62 + Math.random() * (f.clientHeight - 62 - b.offsetHeight) + 'px'; if (tries === lines.length) tries++; };
+$('yes').onclick = () => { $('run').hidden = $('askQ').hidden = true; $('done').hidden = false; fireworks(8); };
+
 /* ---------- moving between screens ---------- */
 function show(id) {
-  all('section').forEach(s => s.hidden = s.id !== id); $('paper').dataset.on = id; scrollTo(0, 0);
-  $('song').hidden = id === 'edit' || !music.usesYouTube();
+  all('section').forEach(s => s.hidden = s.id !== id); $('paper').dataset.on = id; $('paper').toggleAttribute('data-x', $(id).classList.contains('x')); stopCatch(); if (enter[id]) enter[id](); scrollTo(0, 0);
   if (id === 'welcome') fireworks(7); if (id === 'board') fireworks(3);
 }
 all('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
-$('again').onclick = () => { $('env').classList.remove('open'); show('lock'); };
+$('again').onclick = () => { $('run').hidden = $('askQ').hidden = false; $('done').hidden = true; $('env').classList.remove('open'); show('lock'); };
 let busy = false;
 async function countdown() {
   if (busy) return; busy = true; music.start(); $('mute').hidden = false; $('count').hidden = false;
@@ -99,7 +159,7 @@ const music = (() => {
   const end = 'C5 1.5 A4 .5 A4 1 F4 1 G4 1.5 F4 .5 G4 1 A4 1 F4 1.5 D4 .5 D4 1 C4 1 F4 3';
   const tune = ('C4 1 F4 1.5 F4 .5 F4 1 A4 1 G4 1.5 F4 .5 G4 1 A4 1 F4 1.5 F4 .5 A4 1 C5 1 D5 3 D5 1 ' + end + ' D5 1 C5 1.5 A4 .5 A4 1 F4 1 G4 1.5 F4 .5 G4 1 D5 1 C5 1.5 A4 .5 A4 1 C5 1 D5 3 D5 1 ' + end + ' ').trim().split(' ');
   const bass = [[41, 57, 60], [36, 55, 58], [41, 57, 60], [46, 58, 62], [41, 57, 60], [36, 55, 58], [46, 58, 62], [41, 57, 60]];
-  let ac, out, tape, on = true, yt, ytReady = false, ytFailed = !D.youtube, started = false;
+  let ac, out, tape, on = true;
   const ping = (m, t, len, vol) => { for (const [k, g] of [[1, 1], [2, .3], [4, .1]]) { const o = ac.createOscillator(), v = ac.createGain(); o.frequency.value = 440 * 2 ** ((m - 69) / 12) * k; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol * g, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(v).connect(out); o.start(t); o.stop(t + len); } };
   function loop() {
     const t0 = ac.currentTime + .15; let b = 0;
@@ -107,26 +167,8 @@ const music = (() => {
     for (let i = 0; i < 16; i++) bass[i % 8].forEach((m, k) => ping(m + 12, t0 + (1 + i * 4 + k) * beat, 1.8, .06));
     setTimeout(loop, (b + 2) * beat * 1000);
   }
-  const usesYouTube = () => !D.song && !ytFailed;
-  function box() { if (!on) return; if (ac) return ac.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination); ac.resume(); loop(); }
-  // YouTube unavailable (offline, opened as a file, embedding blocked): fall back to the music box.
-  function giveUp() { if (ytFailed) return; ytFailed = true; $('song').hidden = true; if (started && !D.song) box(); }
-  if (D.youtube) {
-    window.onYouTubeIframeAPIReady = () => {
-      yt = new YT.Player('yt', { videoId: D.youtube, playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: D.youtube }, events: {
-        onReady: () => { ytReady = true; if (started && on && usesYouTube()) yt.playVideo(); },
-        onStateChange: e => { if (e.data === 1) { $('songHint').textContent = 'our song'; if (ac) ac.suspend(); on = true; label(); } },
-        onError: giveUp } });
-    };
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = giveUp; document.head.append(s);
-  }
-  const label = () => { $('mute').classList.toggle('off', !on); $('mute').setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on'); };
-  $('mute').onclick = () => { on = !on; if (usesYouTube()) { if (ytReady) on ? yt.playVideo() : yt.pauseVideo(); } else if (tape) on ? tape.play() : tape.pause(); else if (ac) on ? ac.resume() : ac.suspend(); label(); };
-  return { usesYouTube, start() { started = true; if (!on) return; if (D.song) { if (ac) ac.suspend(); if (ytReady) yt.pauseVideo(); if (!tape || tape.src !== D.song) { if (tape) tape.pause(); tape = new Audio(D.song); tape.loop = true; } tape.play().catch(e => console.error('Song could not play', e)); return; } if (!usesYouTube()) return box();
-    if (ytReady) yt.playVideo();
-    // Some phones refuse to start sound for an embedded player; she then taps play once herself.
-    setTimeout(() => { if (on && usesYouTube() && !(ytReady && [1, 3].includes(yt.getPlayerState()))) $('songHint').textContent = 'tap play for our song'; }, 6000);
-  } };
+  $('mute').onclick = () => { on = !on; if (tape) on ? tape.play() : tape.pause(); else if (ac) on ? ac.resume() : ac.suspend(); $('mute').classList.toggle('off', !on); $('mute').setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on'); };
+  return { start() { if (!on) return; if (D.song) { if (ac) ac.suspend(); if (!tape || tape.src !== D.song) { if (tape) tape.pause(); tape = new Audio(D.song); tape.loop = true; } tape.play().catch(e => console.error('Song could not play', e)); return; } if (ac) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination); ac.resume(); loop(); } };
 })();
 
 /* ---------- certificate ---------- */

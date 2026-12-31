@@ -86,10 +86,63 @@
       <figure class="pola h mini"><div class="art" data-art="flower"></div><figcaption>Us in <span data-t="newYear"></span></figcaption></figure>
     </div>
     <div class="finale"><span>new year, same us</span><b>Happy <span data-t="newYear"></span></b></div>
-    <div class="row"><button class="btn ghost sm" data-go="agree">← Back</button><button class="btn sm" id="again">Once more ♥︎</button></div>
+    <div class="row"><button class="btn ghost sm" data-go="agree">← Back</button><button class="btn sm" data-go="more">There’s more →</button></div>
+  </section>
+
+  <section id="more" class="x" hidden>
+    <h2 class="script big">a few more things</h2><p class="sub">made for you, <span data-t="to"></span>. open them in any order</p>
+    <div class="tiles" id="tiles"></div>
+    <button class="btn wide" data-go="ask">One last question →</button>
+    <button class="btn ghost sm back" data-go="board">← Back</button>
+  </section>
+
+  <section id="when" class="x" hidden>
+    <h2 class="script big">open when…</h2><p class="sub">one for every kind of day</p>
+    <div class="tiles" id="whens"></div>
+    <article class="sheet note2" id="whenNote" hidden tabindex="-1"><h2 id="whenH"></h2><p class="lines" id="whenT"></p><p class="sign">— <span data-t="from"></span></p></article>
+    <button class="btn ghost sm back" data-go="more">← Back</button>
+  </section>
+
+  <section id="quiz" class="x" hidden>
+    <h2 class="serif">The very serious quiz</h2><p class="caps" id="qNo"></p>
+    <div class="card qbox"><p class="promise" id="qText"></p><div id="qOpts"></div><p class="script small" id="qReply" aria-live="polite"></p><button class="btn sm" id="qNext" hidden>Next →</button></div>
+    <button class="btn ghost sm back" data-go="more">← Back</button>
+  </section>
+
+  <section id="catch" class="x" hidden>
+    <h2 class="serif">Catch my heart</h2><p class="sub">20 seconds. Tap the hearts. Gold ones count for five.</p>
+    <div class="row fine"><span>Caught: <b id="cScore">0</b></span><span>Time: <b id="cTime">20</b></span></div>
+    <div class="field" id="field"><div id="cMsg"><p class="promise" id="cText" aria-live="polite">Ready?</p><button class="btn sm" id="cGo">Start</button></div></div>
+    <button class="btn ghost sm back" data-go="more">← Back</button>
+  </section>
+
+  <section id="match" class="x" hidden>
+    <h2 class="serif">Find the pairs</h2><p class="sub" id="mText" aria-live="polite"></p>
+    <div class="cards" id="cards"></div>
+    <button class="btn sm" id="mAgain">Shuffle again</button><br><button class="btn ghost sm back" data-go="more">← Back</button>
+  </section>
+
+  <section id="jar" class="x" hidden>
+    <h2 class="script big">the love jar</h2><p class="sub">tap the jar for a little note</p>
+    <button class="jarbtn art" id="jarBtn" data-art="jar" aria-label="Take a note from the jar"></button>
+    <blockquote class="slip" id="slip" aria-live="polite" hidden></blockquote>
+    <button class="btn ghost sm back" data-go="more">← Back</button>
+  </section>
+
+  <section id="coupons" class="x" hidden>
+    <h2 class="serif">Love coupons</h2><p class="sub">tap to turn one over. valid all <span data-t="newYear"></span>, screenshot to claim</p>
+    <div class="tiles" id="coups"></div>
+    <button class="btn ghost sm back" data-go="more">← Back</button>
+  </section>
+
+  <section id="ask" class="x" hidden>
+    <div class="card art askart" data-art="hug"></div>
+    <h2 class="serif" id="askQ" data-t="ask"></h2>
+    <div class="run" id="run"><button class="btn" id="yes">Yes ♥︎</button><button class="btn ghost" id="no">No</button></div>
+    <div id="done" hidden><p class="script big">I knew it.</p><p class="promise">Happy New Year, <span data-t="to"></span>. I love you.</p><p class="script small">— <span data-t="from"></span></p><button class="btn sm" id="again">Start again ♥︎</button></div>
+    <button class="btn ghost sm back" data-go="more">← Back</button>
   </section>
 </div></main>
-<aside id="song" hidden><p id="songHint">our song</p><div class="player"><div id="yt"></div></div></aside>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>/*JS*/</script>
 </body>
