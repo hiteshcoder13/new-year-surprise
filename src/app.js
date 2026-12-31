@@ -168,7 +168,7 @@ const music = (() => {
     setTimeout(loop, (b + 2) * beat * 1000);
   }
   $('mute').onclick = () => { on = !on; if (tape) on ? tape.play() : tape.pause(); else if (ac) on ? ac.resume() : ac.suspend(); $('mute').classList.toggle('off', !on); $('mute').setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on'); };
-  return { start() { if (!on) return; if (D.song) { if (ac) ac.suspend(); if (!tape || tape.src !== D.song) { if (tape) tape.pause(); tape = new Audio(D.song); tape.loop = true; } tape.play().catch(e => console.error('Song could not play', e)); return; } if (ac) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination); ac.resume(); loop(); } };
+  return { start() { if (!on) return; if (D.song) { if (ac) ac.suspend(); if (!tape || tape.src !== D.song) { if (tape) tape.pause(); tape = new Audio(D.song); tape.loop = true; } tape.play().catch(e => console.error('Song could not play', e)); return; } if (ac) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = 2.6; const room = ac.createDelay(), echo = ac.createGain(), cap = ac.createDynamicsCompressor(); room.delayTime.value = .31; echo.gain.value = .28; cap.threshold.value = -12; cap.ratio.value = 8; out.connect(cap); out.connect(room); room.connect(echo); echo.connect(room); echo.connect(cap); cap.connect(ac.destination); ac.resume(); loop(); } };
 })();
 
 /* ---------- certificate ---------- */
